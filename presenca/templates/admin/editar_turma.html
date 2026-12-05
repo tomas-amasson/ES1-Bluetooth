@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for('admin.turma', turma_id=turma.id) if turma else url_for('admin.painel') }}">← Voltar</a>
+<header class="page-header"><div><h1>{{ 'Editar turma' if turma else 'Nova turma' }}</h1></div></header>
+<section class="card narrow">
+  {% if not turma or turma.permite_agendar %}
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Disciplina<select name="disciplina_id" required>
+      <option value="">Selecione</option>
+      {% for d in disciplinas if d.ativa %}<option value="{{ d.id }}" {{ 'selected' if turma and turma.disciplina_id == d.id }}>{{ d.codigo }} · {{ d.nome }}</option>{% endfor %}
+    </select></label>
+    <div class="form-row">
+      <label>Código da turma<input name="codigo" maxlength="20" placeholder="A" value="{{ turma.codigo if turma else '' }}" required></label>
+      <label>Semestre<input name="semestre" placeholder="2026.2" pattern="[0-9]{4}\.[12]" maxlength="6" value="{{ turma.semestre if turma else '' }}" required></label>
+    </div>
+    <label>Professor responsável<select name="siape" required>
+      <option value="">Selecione</option>
+      {% for p in professores %}<option value="{{ p.siape }}" {{ 'selected' if turma and turma.siape == p.siape }}>{{ p.nome }} · SIAPE {{ p.siape }}</option>{% endfor %}
+    </select></label>
+    {% if turma %}
+    <label>Vincular alunos por RA<textarea name="ras" rows="3" placeholder="300001, 300002"></textarea><small>Separe os novos RAs por espaço ou vírgula.</small></label>
+    {% endif %}
+    <button>Salvar turma</button>
+  </form>
+  {% endif %}
+  {% if turma and turma.ativa %}
+  {% set tipo, identificador = 'turma', turma.id %}
+  {% include "admin/inativar.html" %}
+  {% endif %}
+</section>
+{% endblock %}

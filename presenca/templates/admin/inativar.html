@@ -1,0 +1,14 @@
+<details class="danger-zone">
+  <summary>Inativar {{ tipo }}</summary>
+  <form class="stack" method="post" action="{{ url_for('admin.inativar', tipo=tipo, identificador=identificador) }}">
+    {{ csrf() }}
+    {% if tipo == 'disciplina' %}
+    <p>Todas as turmas da disciplina serão inativadas. Aulas agendadas e em andamento serão canceladas.</p>
+    {% else %}
+    <p>As aulas agendadas e em andamento desta turma serão canceladas.</p>
+    {% endif %}
+    <p>O histórico de aulas encerradas será preservado.</p>
+    <label>Confirme sua senha<input name="senha" type="password" autocomplete="current-password" maxlength="256" required></label>
+    <button class="danger">Confirmar inativação</button>
+  </form>
+</details>

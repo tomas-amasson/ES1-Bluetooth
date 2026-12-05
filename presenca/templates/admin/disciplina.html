@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for('admin.painel') }}">← Gestão acadêmica</a>
+<header class="page-header"><div><h1>{{ disciplina.nome if disciplina else 'Nova disciplina' }}</h1></div></header>
+<section class="card narrow">
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Código da disciplina<input name="codigo" maxlength="20" value="{{ disciplina.codigo if disciplina else '' }}" required {{ 'readonly' if disciplina and not disciplina.ativa }}></label>
+    <label>Nome da disciplina<input name="nome" maxlength="120" value="{{ disciplina.nome if disciplina else '' }}" required {{ 'readonly' if disciplina and not disciplina.ativa }}></label>
+    {% if not disciplina or disciplina.ativa %}<button>Salvar disciplina</button>{% else %}<p class="muted">Disciplina inativa.</p>{% endif %}
+  </form>
+  {% if disciplina and disciplina.ativa %}
+  {% set tipo, identificador = 'disciplina', disciplina.id %}
+  {% include "admin/inativar.html" %}
+  {% endif %}
+</section>
+{% endblock %}

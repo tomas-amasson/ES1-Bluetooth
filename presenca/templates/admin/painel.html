@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Gestão acadêmica · Presença{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Administração</p><h1>Gestão acadêmica</h1><p>Organize disciplinas, turmas e matrículas do semestre.</p></div></header>
+<div class="columns">
+  <section class="card">
+    <div class="row"><h2>Disciplinas</h2><a class="button secondary" href="{{ url_for('admin.disciplina') }}">Nova disciplina</a></div>
+    <ul class="items">
+      {% for item in disciplinas %}
+      <li><div><strong>{{ item.nome }}</strong><small>{{ item.codigo }}</small></div>
+        <a href="{{ url_for('admin.disciplina', disciplina_id=item.id) }}">{{ 'Editar' if item.ativa else 'Consultar' }}</a>
+        <span class="badge {{ 'inativa' if not item.ativa }}">{{ 'Ativa' if item.ativa else 'Inativa' }}</span>
+      </li>
+      {% else %}<li>Nenhuma disciplina cadastrada.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <div class="row"><h2>Turmas</h2><a class="button secondary" href="{{ url_for('admin.editar_turma') }}">Nova turma</a></div>
+    <ul class="items">
+      {% for item in turmas %}
+      <li><div><a href="{{ url_for('admin.turma', turma_id=item.id) }}"><strong>{{ item.disciplina }} · {{ item.codigo }}</strong></a><small>{{ item.semestre }} · {{ item.professor }}</small></div>
+        <a href="{{ url_for('admin.turma', turma_id=item.id, _anchor='aulas') }}">Ver aulas</a>
+        <span class="badge {{ 'inativa' if not item.permite_agendar }}">{{ 'Ativa' if item.permite_agendar else 'Inativa' }}</span>
+      </li>
+      {% else %}<li>Nenhuma turma cadastrada.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

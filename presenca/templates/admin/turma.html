@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "componentes.html" import agenda %}
+{% block content %}
+<a class="back" href="{{ url_for('admin.painel') }}">← Gestão acadêmica</a>
+<header class="page-header">
+  <div><p class="eyebrow">{{ turma.disciplina_codigo }} · {{ turma.semestre }}</p><h1>{{ turma.disciplina }} · {{ turma.codigo }}</h1><p>{{ turma.professor }} · SIAPE {{ turma.siape }}</p></div>
+  {% if turma.ativa %}<a class="button" href="{{ url_for('admin.editar_turma', turma_id=turma.id) }}">Editar turma</a>{% else %}<span class="badge inativa">Inativa</span>{% endif %}
+</header>
+<div class="columns">
+  <section class="card" id="aulas">
+    <h2>Agenda da turma</h2>
+    {% call(aula) agenda(aulas) %}
+      {% if turma.permite_agendar and aula.pode_alterar() %}
+      <a class="button secondary" href="{{ url_for('admin_edicao.editar_admin', aula_id=aula.id) }}">Editar horário</a>
+      {% elif aula.estado == 'INICIADA' %}
+      <a class="button secondary" href="{{ url_for('admin_sala.painel_admin', aula_id=aula.id) }}">Ver sala em andamento</a>
+      {% endif %}
+    {% endcall %}
+  </section>
+  <section class="card">
+    <h2>Alunos vinculados</h2>
+    <ul class="items">
+      {% for aluno in alunos %}<li><strong>{{ aluno.nome }}</strong><span>RA {{ aluno.ra }}</span></li>
+      {% else %}<li>Nenhum aluno vinculado.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

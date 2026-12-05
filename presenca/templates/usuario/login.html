@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Entrar · Presença{% endblock %}
+{% block content %}
+<section class="login-shell">
+  <div class="login-intro">
+    <p class="eyebrow">Frequência acadêmica</p>
+    <h1>Presença em sala</h1>
+    <p>Acesse suas turmas e acompanhe as aulas e os registros de presença.</p>
+    <div class="signal" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  </div>
+  <div class="login-form">
+    <h2>Acessar o sistema</h2>
+    <p class="muted">Entre com seu RA e sua senha.</p>
+    {% if erro %}<p class="alert error" role="alert">{{ erro }}</p>{% endif %}
+    <form method="post" class="stack">
+      {{ csrf() }}
+      <label>RA<input name="ra" inputmode="numeric" autocomplete="username" maxlength="20" value="{{ ra|default('') }}" required></label>
+      <label>Senha<input name="senha" type="password" autocomplete="current-password" maxlength="256" required></label>
+      <button>Entrar</button>
+    </form>
+    {% if config.DEMO %}
+    <details class="demo-accounts">
+      <summary>Contas de demonstração</summary>
+      <dl><dt>Administrador</dt><dd>100001</dd><dt>Professor</dt><dd>200001</dd><dt>Alunos da ES1 A</dt><dd>300001–300010</dd></dl>
+      <p>Senha das contas <strong>Presenca123</strong></p>
+    </details>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

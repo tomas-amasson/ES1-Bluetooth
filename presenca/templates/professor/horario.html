@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for(rota_agenda|default('professor.turma'), turma_id=turma.id) }}">← Agenda da turma</a>
+<header class="page-header"><div><p class="eyebrow">{{ turma.disciplina }} · {{ turma.codigo }}</p><h1>{{ 'Editar horário' if aula else 'Cadastrar aula' }}</h1><p>Horários de Brasília.</p></div></header>
+<section class="card narrow">
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Data da aula<input type="date" name="dia" value="{{ aula.dia if aula else '' }}" min="{{ hoje }}" required></label>
+    <div class="form-row">
+      <label>Início<input type="time" name="inicio" value="{{ aula.horario_inicio if aula else '' }}" required></label>
+      <label>Término<input type="time" name="fim" value="{{ aula.horario_fim if aula else '' }}" required></label>
+    </div>
+    <button>{{ 'Salvar alteração' if aula else 'Criar aula' }}</button>
+  </form>
+</section>
+{% endblock %}

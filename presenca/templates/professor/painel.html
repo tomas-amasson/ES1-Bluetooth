@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Minhas turmas · Presença{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Professor</p><h1>Minhas turmas</h1><p>Escolha uma turma para ver a agenda e gerenciar as aulas.</p></div></header>
+<div class="grid">
+  {% for turma in turmas %}
+  <article class="card turma-card">
+    <div class="row"><span class="eyebrow">{{ turma.disciplina_codigo }}</span><span class="badge {{ 'inativa' if not turma.permite_agendar }}">{{ turma.semestre if turma.permite_agendar else 'Inativa' }}</span></div>
+    <h2>{{ turma.disciplina }}</h2><p class="muted">Turma {{ turma.codigo }}</p>
+    <a class="button secondary" href="{{ url_for('professor.turma', turma_id=turma.id) }}">Abrir turma →</a>
+  </article>
+  {% else %}<p class="empty">Nenhuma turma vinculada ao seu perfil.</p>{% endfor %}
+</div>
+{% endblock %}

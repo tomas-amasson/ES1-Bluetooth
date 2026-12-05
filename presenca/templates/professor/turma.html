@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "componentes.html" import agenda with context %}
+{% block title %}{{ turma.disciplina }} · Presença{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('professor.painel') }}">← Minhas turmas</a>
+<header class="page-header">
+  <div><p class="eyebrow">{{ turma.disciplina_codigo }} · {{ turma.semestre }}</p><h1>{{ turma.disciplina }}</h1><p>Turma {{ turma.codigo }} · {{ turma.professor }}</p></div>
+  <div class="actions">
+    {% if turma.permite_agendar %}<a class="button" href="{{ url_for('professor.cadastrar', turma_id=turma.id) }}">Cadastrar aula</a>{% endif %}
+    {% if aulas|selectattr('estado', 'equalto', 'AGENDADA')|list %}<a class="button secondary" href="{{ url_for('edicao.cancelar', turma_id=turma.id) }}">Cancelar aulas</a>{% endif %}
+  </div>
+</header>
+<section class="card" id="agenda-professor" data-agora="{{ quando.isoformat(timespec='milliseconds') }}">
+  <h2>Agenda da turma</h2>
+  {% call(aula) agenda(aulas) %}
+    <div class="actions">
+      {% if aula.pode_alterar() %}
+        <a class="button secondary" href="{{ url_for('edicao.editar', aula_id=aula.id) }}">Editar</a>
+        {% if turma.permite_agendar %}
+        <form method="post" action="{{ url_for('sala.iniciar', aula_id=aula.id) }}">
+          {{ csrf() }}
+          {% set no_horario = aula.esta_no_horario(quando) %}
+          <button data-inicio="{{ aula.inicio_previsto.isoformat() }}" data-fim="{{ aula.fim_previsto.isoformat() }}"{% if not no_horario %} disabled{% endif %}>
+            {%- if no_horario -%}Iniciar aula
+            {%- elif quando < aula.inicio_previsto -%}Aguardando horário
+            {%- else -%}Horário encerrado
+            {%- endif -%}
+          </button>
+        </form>
+        {% endif %}
+      {% elif aula.estado in ('INICIADA', 'ENCERRADA') %}
+        <a class="button secondary" href="{{ url_for('sala.painel', aula_id=aula.id) }}">Ver sala</a>
+      {% endif %}
+    </div>
+  {% endcall %}
+</section>
+<script src="{{ url_for('static', filename='agenda.js') }}" defer></script>
+{% endblock %}

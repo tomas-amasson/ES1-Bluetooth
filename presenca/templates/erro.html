@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Operação interrompida · Presença{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Operação interrompida</h1>
+  <p class="alert error" role="alert">{{ mensagem }}</p>
+  <a class="button secondary" href="{{ url_for('usuario.inicio') }}">Voltar ao painel</a>
+</section>
+{% endblock %}

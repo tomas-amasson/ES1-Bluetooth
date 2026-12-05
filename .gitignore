@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.deps/
+.reference/
+.pytest_cache/
+instance/

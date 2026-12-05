@@ -1,0 +1,20 @@
+{% macro csrf() -%}
+<input type="hidden" name="_csrf" value="{{ token_csrf() }}">
+{%- endmacro %}
+
+{% macro estado(aula) -%}
+{% set nomes = {'AGENDADA': 'Agendada', 'INICIADA': 'Sala aberta', 'ENCERRADA': 'Encerrada', 'CANCELADA': 'Cancelada'} %}
+<span class="badge badge-{{ aula.estado|lower }}">{{ nomes[aula.estado] }}</span>
+{%- endmacro %}
+
+{% macro agenda(aulas) -%}
+<ul class="items agenda">
+  {% for aula in aulas %}
+  <li>
+    <div><strong>{{ aula.dia|data_br }}</strong><small>{{ aula.dia|dia_semana }} · {{ aula.horario_inicio }}–{{ aula.horario_fim }}</small></div>
+    {{ estado(aula) }}
+    {% if caller is defined %}{{ caller(aula) }}{% endif %}
+  </li>
+  {% else %}<li>Nenhuma aula cadastrada.</li>{% endfor %}
+</ul>
+{%- endmacro %}

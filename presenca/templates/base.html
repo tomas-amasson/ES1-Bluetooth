@@ -1,0 +1,26 @@
+{% from "componentes.html" import csrf, estado with context %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Presença em sala{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="{{ url_for('usuario.inicio') }}"><span class="brand-icon" aria-hidden="true"></span>Presença<span class="brand-light"> em sala</span></a>
+    {% if g.usuario %}
+    <div class="account"><span>{{ g.usuario.nome }}<small>{{ g.usuario.perfil|capitalize }}</small></span>
+      <form method="post" action="{{ url_for('usuario.sair') }}">{{ csrf() }}<button class="button secondary">Sair</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main class="layout">
+  {% for mensagem in get_flashed_messages() %}<p role="status" class="alert">{{ mensagem }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

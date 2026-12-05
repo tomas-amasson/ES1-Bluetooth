@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ url_for('professor.turma', turma_id=turma.id) }}">← Agenda da turma</a>
+<header class="page-header"><div><p class="eyebrow">{{ turma.disciplina }} · {{ turma.codigo }}</p><h1>Cancelar aulas</h1><p>Selecione as datas e horários que devem ser cancelados.</p></div></header>
+<section class="card narrow">
+  {% if aulas %}
+  <form class="stack" method="post">
+    {{ csrf() }}
+    {% for dia, itens in aulas|groupby('dia') %}
+    <fieldset>
+      <legend>{{ dia|data_br }} · {{ dia|dia_semana }}</legend>
+      {% for aula in itens %}
+      <label class="check"><input type="checkbox" name="aulas" value="{{ aula.id }}"> {{ aula.horario_inicio }}–{{ aula.horario_fim }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <label class="check"><input type="checkbox" name="confirmacao" value="sim" required> Confirmo o cancelamento das aulas selecionadas.</label>
+    <button class="danger">Confirmar cancelamento</button>
+  </form>
+  {% else %}<p class="empty">Nenhuma aula agendada disponível para cancelamento.</p>{% endif %}
+</section>
+{% endblock %}

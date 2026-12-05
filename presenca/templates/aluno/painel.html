@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Minhas aulas · Presença{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Aluno</p><h1>Minhas aulas</h1><p>Abra os detalhes de uma aula para acessar a sala virtual.</p></div></header>
+{% if notificacoes %}
+<section class="card notice">
+  <h2>Avisos de cancelamento</h2>
+  <ul class="items">
+    {% for aviso in notificacoes %}
+      <li><a href="{{ url_for('aluno.aula', aula_id=aviso.aula_id) }}">{{ aviso.disciplina }} · {{ aviso.dia|data_br }} às {{ aviso.horario_inicio }}</a><small>{{ aviso.criada_em|instante_br }}</small></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section class="card">
+  <h2>Aulas vinculadas</h2>
+  <ul class="items agenda">
+    {% for aula in aulas %}
+      <li><div><strong>{{ aula.disciplina }} · {{ aula.turma }}</strong><small>{{ aula.dia|data_br }} · {{ aula.horario_inicio }}–{{ aula.horario_fim }} · {{ aula.professor }}</small></div>
+        {{ estado(aula) }} <a class="button secondary" href="{{ url_for('aluno.aula', aula_id=aula.id) }}">Ver aula</a></li>
+    {% else %}<li>Nenhuma aula vinculada ao seu RA.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

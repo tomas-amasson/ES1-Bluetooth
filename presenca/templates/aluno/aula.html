@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ aula.disciplina }} · Presença{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('aluno.painel') }}">← Minhas aulas</a>
+<header class="page-header">
+  <div><p class="eyebrow">Turma {{ aula.turma }}</p><h1>{{ aula.disciplina }}</h1><p>{{ aula.dia|dia_semana }}, {{ aula.dia|data_br }} · {{ aula.horario_inicio }}–{{ aula.horario_fim }} · {{ aula.professor }}</p></div>
+  {{ estado(aula) }}
+</header>
+<section class="card narrow">
+  <h2>Sala virtual</h2>
+  {% if aula.estado == 'CANCELADA' %}
+    <p class="muted">Esta aula foi cancelada. A frequência foi desconsiderada.</p>
+  {% elif sessao and sessao.esta_ativa() %}
+    <p class="alert" role="status">Na sala. Sua presença está sendo contabilizada na simulação.</p>
+    <p>Entrada registrada em {{ sessao.entrada_em|instante_br }}.</p>
+  {% elif sessao %}
+    <p>Entrada registrada em {{ sessao.entrada_em|instante_br }}.</p>
+    <p>Saída registrada em {{ sessao.saida_em|instante_br }}.</p>
+  {% elif pode_entrar %}
+    <form class="stack" method="post" action="{{ url_for('aluno.entrar', aula_id=aula.id) }}">
+      {{ csrf() }}
+      <label class="check"><input type="checkbox" name="bluetooth" value="sim" required> Ativar Bluetooth simulado</label>
+      <button>Entrar na sala</button>
+    </form>
+  {% else %}
+    <p class="muted">A entrada fica disponível quando a sala está aberta e dentro do horário da aula.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sala virtual · Presença{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for(rota_agenda, turma_id=aula.turma_id) }}">← Agenda da turma</a>
+<header class="page-header">
+  <div><p class="eyebrow">{{ aula.disciplina }} · {{ aula.turma }}</p><h1>Sala virtual</h1><p>{{ aula.dia|data_br }} · {{ aula.horario_inicio }}–{{ aula.horario_fim }}</p></div>
+  {{ estado(aula) }}
+</header>
+{% if aula.estado == 'CANCELADA' %}
+<section class="card">
+  <h2>Aula cancelada</h2>
+  <p>A sala foi fechada em {{ sala.encerrada_em|instante_br }}. A frequência desta aula foi desconsiderada.</p>
+</section>
+{% elif sala.esta_aberta() %}
+<div class="stack">
+  <div>
+    <section class="card">
+      <h2>Alunos na sala</h2>
+      <div class="live-count" id="presentes" aria-live="polite" data-url="{{ url_for(rota_status, aula_id=aula.id) }}">{{ total }}</div>
+      <p class="muted">Bluetooth em modo simulado.</p>
+    </section>
+  </div>
+  <section class="card" aria-labelledby="titulo-lista-alunos">
+    <h2 id="titulo-lista-alunos">Alunos da turma</h2>
+    <ul class="items" id="lista-alunos">
+      {% include "professor/lista_alunos.html" %}
+    </ul>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='presenca.js') }}" defer></script>
+{% endif %}
+{% endblock %}

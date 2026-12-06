@@ -4,7 +4,22 @@ Protótipo da Sprint de Engenharia de Software I da UFSCar. A aplicação integr
 
 ## Executar
 
-Na pasta `presenca-bluetooth`, com Python 3.11 ou superior:
+Use Python 3.11 ou superior. Rode os comandos na pasta que contém `app.py`, `requirements.txt` e `Makefile`.
+
+### GitHub Codespaces
+
+1. No GitHub, selecione a branch com o protótipo integrado. Abra **Code → Codespaces** e crie ou abra um Codespace dessa branch. [Como criar um Codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/creating-a-codespace-for-a-repository).
+2. No terminal do Codespace, rode:
+
+   ```bash
+   make run
+   ```
+
+3. Deixe o terminal aberto. Na aba **Ports**, abra o endereço da porta **5000** no navegador. Se ela não aparecer automaticamente, clique em **Add Port** e digite `5000`. O endereço do site termina em `-5000.app.github.dev`. [Como encaminhar portas](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace).
+
+Na primeira execução, o `Makefile` cria `.venv`, instala as dependências de `requirements.txt` e inicia o Flask. Nas próximas, ele reutiliza o ambiente e atualiza as dependências se `requirements.txt` mudar. Pressione `Ctrl+C` no terminal para parar o servidor.
+
+### Windows (PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -12,7 +27,29 @@ python -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). No macOS ou Linux, use `.venv/bin/python` nos dois últimos comandos. O SQLite cria `instance/presenca.sqlite3` na primeira execução e mantém horários, avisos e presenças nas seguintes.
+Abra [http://127.0.0.1:5000](http://127.0.0.1:5000) e mantenha o terminal aberto enquanto usa o site.
+
+### Linux e macOS
+
+Use `make run` e abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Se o `make` não estiver instalado, rode:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+### Se o site não abrir
+
+| O que aparece | O que conferir |
+| --- | --- |
+| `No rule to make target 'run'` ou `can't open file 'app.py'` | Confira se o terminal está na raiz do projeto e se a branch tem `Makefile` e `app.py`. |
+| O navegador não conecta no Codespace | Confira se o Flask está rodando e abra o endereço da porta 5000 pela aba **Ports**. |
+| A porta 5000 já está em uso | Pare a outra execução com `Ctrl+C` ou rode `PRESENCA_PORT=5001 make run` no Codespace e abra a porta **5001**. |
+
+## Contas e banco de demonstração
+
+O SQLite cria `instance/presenca.sqlite3` na primeira execução e mantém os horários, avisos e registros de presença nas seguintes.
 
 | Perfil | RA | Senha de demonstração |
 | --- | --- | --- |
@@ -23,14 +60,22 @@ Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). No macOS ou Linux, use `.ve
 
 Ao reiniciar o aplicativo com uma base de demonstração existente, os novos alunos aparecem nas turmas e nas aulas agendadas ou em andamento. A lista de presença das aulas já encerradas conserva os registros da época.
 
-A base de exemplo inclui uma aula no dia da primeira execução, das 00:00 às 23:59, para a abertura em sala. Se ela já tiver sido encerrada ou se o ensaio ocorrer em outro dia, use um novo arquivo de demonstração. O arquivo anterior continua disponível.
+A base de exemplo inclui uma aula no dia da primeira execução, das 00:00 às 23:59, para a abertura em sala. Se ela já tiver sido encerrada ou se o ensaio ocorrer em outro dia, pare o servidor e use um novo nome de arquivo para o ensaio. O arquivo anterior continua disponível.
+
+No Codespace, Linux ou macOS:
+
+```bash
+PRESENCA_DB=instance/ensaio-2.sqlite3 make run
+```
+
+No PowerShell:
 
 ```powershell
 $env:PRESENCA_DB = "instance/ensaio-2.sqlite3"
 .\.venv\Scripts\python.exe app.py
 ```
 
-Os horários são interpretados em `America/Sao_Paulo`. No Chrome ou Edge, entre como professor em uma janela normal e use `Ctrl+Shift+N` para abrir uma janela anônima e entrar como aluno. Use `Win+←` e `Win+→` no Windows para posicionar as duas janelas lado a lado.
+Os horários são interpretados em `America/Sao_Paulo`. Para ver professor e aluno ao mesmo tempo, abra o site em dois perfis do navegador ou em uma janela normal e outra anônima (`Ctrl+Shift+N` no Chrome ou Edge). Se a porta no Codespace estiver privada, entre também no GitHub com a conta que criou o Codespace em ambas as janelas. Use `Win+←` e `Win+→` no Windows para posicionar as duas janelas lado a lado.
 
 ## Roteiro de demonstração
 
@@ -65,22 +110,15 @@ A cadeia `Disciplina → Turma → Aula → SalaVirtual → SessaoPresenca` pres
 
 Especificação da equipe [Requisitos ES1 - Sprint 2](https://docs.google.com/document/d/1tBCkgs6vJMQnGqSFbE9XSqnuWPPSIZ3FkxrRlcrgOH8/edit?tab=t.0).
 
-## Divisão dos commits
-
-A publicação da Sprint usa oito commits na branch `sprint-3-equipe`. Tomás inclui a base compartilhada no primeiro commit. Rafael inclui a integração no último. O aplicativo fica disponível para execução integrada ao final da sequência.
-
-| Ordem | Integrante | Estória | Mudança |
-| --- | --- | --- | --- |
-| 1 | Tomás Amarante Masson, commit 1 | U.01 | `chore(U.01): preparar base MVC e modelo de login` |
-| 2 | Tomás Amarante Masson, commit 2 | U.01 | `feat(U.01): autenticar por RA e senha` |
-| 3 | João de Antoni, commit 1 | AD.05 | `feat(AD.05): gerenciar disciplinas, turmas e matrículas` |
-| 4 | Fernando Piccinini, commit 1 | P.01 | `feat(P.01): cadastrar aulas e validar horários` |
-| 5 | Leonardo Pissolati, commit 1 | P.10 | `feat(P.10): editar e cancelar aulas agendadas` |
-| 6 | David Merlin, commit 1 | AL.01 | `feat(AL.01): registrar entrada do aluno na sala` |
-| 7 | Rafael Massaro, commit 1 | P.02 | `feat(P.02): iniciar sala e mostrar presença ao vivo` |
-| 8 | Rafael Massaro, commit 2 | P.04 | `feat(P.04): encerrar sala e integrar o protótipo` |
-
 ## Verificar o fluxo
+
+No Codespace, Linux ou macOS, depois da instalação das dependências:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+No PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v

@@ -40,6 +40,18 @@ class SalaVirtualController:
             raise RegraViolada("Esta aula ainda não tem uma sala virtual.", 404)
         return aula, sala
 
+    def encerrar_sala(self, aula_id, professor_ra, confirmacao):
+        if confirmacao != "sim":
+            raise RegraViolada("Confirme o encerramento da aula.")
+        with transacao(self.db):
+            aula, sala = self.consultar_sala(aula_id, professor_ra)
+            if aula.estado != EstadoAula.INICIADA or not sala.esta_aberta():
+                raise RegraViolada("A sala já está encerrada.", 409)
+            self.salas.encerrar(sala, agora())
+            self.bluetooth.parar_emissao(sala)
+            self.aulas.atualizar_estado(aula_id, EstadoAula.ENCERRADA)
+
+
 @bp.post("/<int:aula_id>/iniciar")
 @exige_perfil("professor")
 def iniciar(aula_id):
@@ -67,7 +79,7 @@ def painel_sala(aula_id, professor_ra, rota_agenda, rota_status):
     return render_template(
         "professor/sala.html", aula=aula, sala=sala, alunos=alunos,
         total=sum(aluno["na_sala"] for aluno in alunos),
-        rota_agenda=rota_agenda, rota_status=rota_status,
+        rota_agenda=rota_agenda, rota_status=rota_status, pode_encerrar=professor_ra is not None,
     )
 
 
@@ -94,3 +106,11 @@ def status_sala(aula_id, professor_ra):
         presentes=sum(aluno["na_sala"] for aluno in alunos),
         lista_html=render_template("professor/lista_alunos.html", alunos=alunos),
     )
+
+
+@bp.post("/<int:aula_id>/encerrar")
+@exige_perfil("professor")
+def encerrar(aula_id):
+    SalaVirtualController(get_db()).encerrar_sala(aula_id, g.usuario.ra, request.form.get("confirmacao"))
+    flash("Aula encerrada. A lista de presença foi consolidada.")
+    return redirect(url_for("sala.painel", aula_id=aula_id), code=303)

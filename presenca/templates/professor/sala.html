@@ -13,12 +13,23 @@
 </section>
 {% elif sala.esta_aberta() %}
 <div class="stack">
-  <div>
+  <div{% if pode_encerrar %} class="columns"{% endif %}>
     <section class="card">
       <h2>Alunos na sala</h2>
       <div class="live-count" id="presentes" aria-live="polite" data-url="{{ url_for(rota_status, aula_id=aula.id) }}">{{ total }}</div>
       <p class="muted">Bluetooth em modo simulado.</p>
     </section>
+    {% if pode_encerrar %}
+    <section class="card">
+      <h2>Encerrar aula</h2>
+      <p>O encerramento registra a saída de quem ainda está na sala e consolida a presença.</p>
+      <form class="stack" method="post" action="{{ url_for('sala.encerrar', aula_id=aula.id) }}">
+        {{ csrf() }}
+        <label class="check"><input type="checkbox" name="confirmacao" value="sim" required> Confirmo o encerramento desta aula.</label>
+        <button class="danger">Encerrar aula</button>
+      </form>
+    </section>
+    {% endif %}
   </div>
   <section class="card" aria-labelledby="titulo-lista-alunos">
     <h2 id="titulo-lista-alunos">Alunos da turma</h2>
@@ -28,5 +39,18 @@
   </section>
 </div>
 <script src="{{ url_for('static', filename='presenca.js') }}" defer></script>
+{% else %}
+<section class="card">
+  <h2>Lista consolidada</h2>
+  <p class="muted">Encerrada em {{ sala.encerrada_em|instante_br }}.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Aluno</th><th>Entrada</th><th>Saída</th><th>Permanência</th><th>Situação</th></tr></thead>
+    <tbody>
+    {% for aluno in alunos %}
+    <tr><td>{{ aluno.nome }}<small>RA {{ aluno.ra }}</small></td><td>{{ aluno.entrada_em|instante_br }}</td><td>{{ aluno.saida_em|instante_br }}</td><td>{{ ('%.1f'|format(aluno.percentual or 0))|replace('.', ',') }}%</td><td>{{ 'Presente' if aluno.presente else 'Ausente' }}</td></tr>
+    {% else %}<tr><td colspan="5">Nenhum aluno inscrito.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 {% endif %}
 {% endblock %}
